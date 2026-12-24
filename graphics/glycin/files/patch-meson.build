@@ -1,0 +1,11 @@
+--- meson.build.orig	2026-11-03 11:57:32 UTC
++++ meson.build
+@@ -80,7 +80,7 @@ introspection = (get_option('introspection') or get_op
+ endif
+ 
+ introspection = (get_option('introspection') or get_option('vapi') or get_option('capi_docs'))
+-glycin_loaders = (get_option('glycin-loaders') and host_machine.system() == 'linux')
++glycin_loaders = (get_option('glycin-loaders') and host_machine.system() in ['linux', 'freebsd'])
+ 
+ if get_option('introspection') != introspection
+   summary('introspection', introspection, section: 'Overwritten options')

@@ -1,0 +1,16 @@
+--- cargo-crates/glycin-4.0.5/Cargo.toml.orig	2006-07-24 01:21:28 UTC
++++ cargo-crates/glycin-4.0.5/Cargo.toml
+@@ -61,11 +61,11 @@ default-features = false
+ optional = true
+ default-features = false
+ 
+-[target.'cfg(not(target_os = "linux"))'.dependencies.glycin-builtin]
++[target.'cfg(not(any(target_os = "linux", target_os = "freebsd")))'.dependencies.glycin-builtin]
+ version = "4.0.5"
+ default-features = false
+ 
+-[target.'cfg(target_os = "linux")'.dependencies.glycin-external]
++[target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies.glycin-external]
+ version = "4.0.5"
+ default-features = false
+ 

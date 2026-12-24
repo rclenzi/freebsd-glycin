@@ -1,0 +1,23 @@
+--- glycin-loaders/meson.build.orig	2026-11-03 11:57:32 UTC
++++ glycin-loaders/meson.build
+@@ -2,7 +2,9 @@ endif
+   subdir_done()
+ endif
+ 
+-dependency('libseccomp', version: seccomp_req)
++if host_machine.system() == 'linux'
++  dependency('libseccomp', version: seccomp_req)
++endif
+ 
+ if 'glycin-heif' in get_option('loaders')
+   dependency('libheif', version: '>= 1.20.0')
+@@ -15,6 +17,9 @@ if 'glycin-svg' in get_option('loaders')
+ if 'glycin-svg' in get_option('loaders')
+   dependency('librsvg-2.0', version: '>= 2.52.0')
+   dependency('cairo', version: '>= 1.17.0')
++  if host_machine.system() == 'freebsd'
++    dependency('fontconfig', version: fontconfig_req)
++  endif
+ endif
+ 
+ if get_option('tests')

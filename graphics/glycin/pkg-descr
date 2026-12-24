@@ -1,0 +1,8 @@
+Glycin decodes and edits images for GNOME applications. Every image is handled
+by a separate loader process, which protects applications from malicious files.
+It supports AVIF, GIF, HEIF, JPEG, JPEG XL, PNG, SVG, TIFF, WebP, and more.
+
+On FreeBSD, the loaders are confined with capsicum(4). They can't write files,
+use the network, or start other processes, and their memory is limited. Only the
+SVG loader can read files: fonts, and those next to an image if the application
+allows that.
