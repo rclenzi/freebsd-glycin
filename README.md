@@ -71,11 +71,19 @@ fonts and linked files in SVG, thumbnails, and all 38 tests of glycin itself. On
 2026-12-28, all 110 checks passed on FreeBSD 15.2 amd64, with the GNOME 51
 libraries of [bsd-cubed](https://github.com/denislemire/bsd-cubed).
 
-Loupe 51.2, rebuilt with these patches, opened images in 8 formats with confined
-loaders. Its other functions were not tested. Nautilus 51.2 made thumbnails for 7
-formats with glycin-thumbnailer, and all loaders were confined.
+Nautilus 51.2 made thumbnails for 7 formats with glycin-thumbnailer, and all
+loaders were confined. The tests of Loupe are in the repository of its port, see
+below.
 
 Not tested: aarch64, other graphical applications, and a real exploit in a decoder.
+
+## Applications
+
+Applications that use the glycin library of the system, such as Nautilus, use the
+sandbox without changes. Those that contain their own copy of the glycin crate
+have to be rebuilt with the patches of this port.
+[freebsd-loupe](https://github.com/rclenzi/freebsd-loupe) does that for Loupe
+51.2, the image viewer of GNOME.
 
 ## Upgrading from glycin 2.1
 
