@@ -1,3 +1,6 @@
+libseccomp only exists on Linux. Fontconfig is used by the SVG loader on FreeBSD
+to find the directories with fonts.
+
 --- glycin-loaders/meson.build.orig	2026-11-03 11:57:32 UTC
 +++ glycin-loaders/meson.build
 @@ -2,7 +2,9 @@ endif

@@ -1,3 +1,5 @@
+Set the soname like on Linux.
+
 --- libglycin/libglycin-gtk4/build.rs.orig	2026-11-03 11:57:32 UTC
 +++ libglycin/libglycin-gtk4/build.rs
 @@ -5,7 +5,7 @@ fn main() {

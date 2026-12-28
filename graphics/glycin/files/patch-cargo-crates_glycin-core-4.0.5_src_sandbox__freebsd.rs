@@ -1,3 +1,6 @@
+FreeBSD counterpart of sandbox.rs, with the same interface. It starts the loader
+processes, which then confine themselves with capsicum(4).
+
 --- cargo-crates/glycin-core-4.0.5/src/sandbox_freebsd.rs.orig	2026-12-24 05:00:02 UTC
 +++ cargo-crates/glycin-core-4.0.5/src/sandbox_freebsd.rs
 @@ -0,0 +1,184 @@

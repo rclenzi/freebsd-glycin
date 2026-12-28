@@ -1,3 +1,7 @@
+Upstream only runs image loaders as separate, sandboxed processes on Linux, and
+links them into the application elsewhere. Use separate processes on FreeBSD
+too, where capsicum(4) replaces bubblewrap and seccomp.
+
 --- cargo-crates/glycin-4.0.5/src/lib.rs.orig	2006-07-24 01:21:28 UTC
 +++ cargo-crates/glycin-4.0.5/src/lib.rs
 @@ -52,7 +52,7 @@

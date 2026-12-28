@@ -1,6 +1,8 @@
---- cargo-crates/glycin-utils-5.0.1/src/capsicum.rs.orig	2026-12-24 05:00:02 UTC
+The capsicum(4) sandbox that is entered by all loaders.
+
+--- cargo-crates/glycin-utils-5.0.1/src/capsicum.rs.orig	2026-12-28 13:47:27 UTC
 +++ cargo-crates/glycin-utils-5.0.1/src/capsicum.rs
-@@ -0,0 +1,223 @@
+@@ -0,0 +1,211 @@
 +//! Capsicum sandbox for loader processes on FreeBSD.
 +//!
 +//! The loader confines itself before it talks to its host, so no image data is
@@ -41,19 +43,7 @@
 +    limit_descriptors(dbus_fd)?;
 +
 +    // SAFETY: cap_enter() takes no arguments.
-+    check("cap_enter", unsafe { libc::cap_enter() })?;
-+
-+    let mut mode: libc::c_uint = 0;
-+    // SAFETY: `mode` is valid for writes for the duration of the call.
-+    check("cap_getmode", unsafe { libc::cap_getmode(&mut mode) })?;
-+    if mode != 1 {
-+        return Err(SandboxError {
-+            step: "cap_getmode",
-+            source: io::Error::other("process is not in capability mode"),
-+        });
-+    }
-+
-+    Ok(())
++    check("cap_enter", unsafe { libc::cap_enter() })
 +}
 +
 +fn check(step: &'static str, ret: c_int) -> Result<(), SandboxError> {

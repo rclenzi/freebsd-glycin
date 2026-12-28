@@ -1,3 +1,5 @@
+libseccomp only exists on Linux.
+
 --- cargo-crates/glycin-core-4.0.5/src/error.rs.orig	2006-07-24 01:21:28 UTC
 +++ cargo-crates/glycin-core-4.0.5/src/error.rs
 @@ -203,7 +203,7 @@ pub(crate) enum ErrorKind {

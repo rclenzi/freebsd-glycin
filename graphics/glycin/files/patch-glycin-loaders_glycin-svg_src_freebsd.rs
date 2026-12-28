@@ -1,6 +1,8 @@
---- glycin-loaders/glycin-svg/src/freebsd.rs.orig	2026-12-24 05:00:02 UTC
+Read-only access to fonts and linked files for librsvg in capability mode.
+
+--- glycin-loaders/glycin-svg/src/freebsd.rs.orig	2026-12-28 13:50:20 UTC
 +++ glycin-loaders/glycin-svg/src/freebsd.rs
-@@ -0,0 +1,266 @@
+@@ -0,0 +1,269 @@
 +//! File access for librsvg inside of capability mode.
 +//!
 +//! Text needs font files, and an SVG can link to files next to it. The libraries
@@ -180,13 +182,16 @@
 +}
 +
 +/// open(2)
-+///
-+/// The third argument is variadic in C, which makes no difference for the
-+/// calling conventions on FreeBSD. It is only used if `flags` ask for it.
 +#[unsafe(no_mangle)]
-+unsafe extern "C" fn open(path: *const c_char, flags: c_int, mode: c_int) -> c_int {
-+    // SAFETY: Same requirements as for open(2).
++unsafe extern "C" fn open(path: *const c_char, flags: c_int, mut args: ...) -> c_int {
++    // SAFETY: Same requirements as for open(2). The mode is only passed, and only
++    // has a meaning, if a file may be created.
 +    unsafe {
++        let mode: c_int = if flags & libc::O_CREAT != 0 {
++            args.next_arg()
++        } else {
++            0
++        };
 +        match lookup(path) {
 +            Some((fd, relative)) => libc::openat(fd, relative.as_ptr(), flags, mode),
 +            None => libc::openat(libc::AT_FDCWD, path, flags, mode),

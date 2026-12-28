@@ -1,3 +1,7 @@
+Enter the capsicum(4) sandbox before the loader connects to its host, and exit
+if that fails. The SIGSYS handler reports system calls that were blocked by
+seccomp, which only exists on Linux.
+
 --- cargo-crates/glycin-utils-5.0.1/src/instruction_handler.rs.orig	2006-07-24 01:21:28 UTC
 +++ cargo-crates/glycin-utils-5.0.1/src/instruction_handler.rs
 @@ -1,10 +1,12 @@

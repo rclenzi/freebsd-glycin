@@ -11,7 +11,7 @@ here=$(dirname "$(realpath "$0")")
 wrksrc=$(realpath "$1")
 prefix=$(realpath "$2")/usr/local
 target=${3:+$(realpath "$3")/release}
-python=${PYTHON:-python3.11}
+python=${PYTHON:-python3}
 images=$wrksrc/tests/test-images/images
 tmp=$(realpath "$(mktemp -d -t glycin-sandbox)")
 trap 'rm -rf "$tmp"' EXIT
@@ -25,7 +25,23 @@ step() {
   $name"
 }
 
-newest() { ls -t "$@" | head -n 1; }
+# Cargo puts its output in "deps", or since 1.100 in "build/CRATE/HASH/out"
+# usage: outputs RELEASE_DIR NAME_PATTERN
+outputs() {
+	for dir in "$1/deps" "$1/build"; do
+		[ ! -d "$dir" ] || find "$dir" -type f -name "$2" -print0
+	done | xargs -0 ls -t
+}
+
+# usage: library RELEASE_DIR CRATE
+library() {
+	found=$(outputs "$1" "lib$2-*.rlib" | head -n 1)
+	[ -n "$found" ] || { echo "No library of $2 in $1" >&2; return 1; }
+	echo "$found"
+}
+
+# usage: search_path RELEASE_DIR
+search_path() { outputs "$1" "lib*" | sed 's,/[^/]*$,,' | sort -u | sed 's,^,-L dependency=,'; }
 
 # Loader configs contain absolute paths. Without this, the installed loaders
 # would be tested instead of the staged ones.
@@ -42,9 +58,9 @@ export GSETTINGS_BACKEND=memory GLYCIN_DATA_DIR="$tmp/data"
 cp "$here"/*.rs "$wrksrc"/cargo-crates/glycin-utils-*/src/capsicum.rs \
 	"$wrksrc/glycin-loaders/glycin-svg/src/freebsd.rs" "$tmp/"
 
-deps=$wrksrc/_build/cargo-target/release/deps
-rustc --edition 2024 -C panic=abort -A warnings -L "$deps" \
-	--extern "libc=$(newest "$deps"/liblibc-*.rlib)" -o "$tmp/probe" "$tmp/probe.rs"
+libc=$(library "$wrksrc/_build/cargo-target/release" libc)
+rustc --edition 2024 -C panic=abort -A warnings --extern "libc=$libc" \
+	-o "$tmp/probe" "$tmp/probe.rs"
 mkfifo "$tmp/probe.fifo"
 printf '[loader:image/png]\nExec=%s\nIdentifiers=0:\\\\x89PNG;\nExtension=png\n' "$tmp/probe" \
 	> "$tmp/probe-data/glycin-loaders/2+/conf.d/probe.conf"
@@ -128,10 +144,11 @@ if [ -n "$target" ]; then
 		shift
 		externs=""
 		for crate; do
-			externs="$externs --extern $crate=$(newest "$target/deps/lib$crate"-*.rlib)"
+			library=$(library "$target" "$crate")
+			externs="$externs --extern $crate=$library"
 		done
 		# The libraries only contain bitcode, hence the LTO
-		rustc --edition 2024 -C panic=abort -C lto -A warnings -L "$target/deps" \
+		rustc --edition 2024 -C panic=abort -C lto -A warnings $(search_path "$target") \
 			-L native=/usr/local/lib $externs -o "$tmp/$name" "$tmp/$name.rs"
 	}
 
@@ -167,7 +184,7 @@ if [ -n "$target" ]; then
 		    processor_creator processor_editor processor_loader; do
 			# The suite is statically linked, and has to be started from its directory
 			# The test loader has the same name as a test, but does not know --list
-			for binary in $(ls -t "$target/deps/$test"-* | grep -v '\.d$'); do
+			for binary in $(outputs "$target" "$test-*" | grep -v '\.d$'); do
 				"$binary" --list > "$tmp/$test.list" 2>/dev/null </dev/null && break
 			done
 			if (cd "$wrksrc/tests" && PATH="$tmp/bin:$PATH" \

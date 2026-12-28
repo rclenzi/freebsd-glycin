@@ -12,7 +12,8 @@ to the next release of glycin.
 | `glycin-svg/src/freebsd.rs` | access to fonts and linked files in capability mode |
 
 The other patches select the external loaders on FreeBSD, make libseccomp
-optional, and set the soname of the libraries.
+optional, and set the soname of the libraries. Each patch starts with the reason
+for it.
 
 ## Decisions
 

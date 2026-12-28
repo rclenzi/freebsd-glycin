@@ -1,3 +1,6 @@
+Loaders confine themselves on FreeBSD. Ask the kernel whether that has happened
+before an image is sent, and stop loaders that are not in capability mode.
+
 --- cargo-crates/glycin-core-4.0.5/src/dbus.rs.orig	2006-07-24 01:21:28 UTC
 +++ cargo-crates/glycin-core-4.0.5/src/dbus.rs
 @@ -208,6 +208,19 @@ impl<P: DBusProxy> RemoteProcess<P> {
