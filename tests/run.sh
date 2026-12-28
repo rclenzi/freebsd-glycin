@@ -137,6 +137,23 @@ thumbnails() {
 }
 step "thumbnails" thumbnails
 
+# Nothing else confines thumbnailers on FreeBSD, so the loaders have to do it.
+# Uses the loader that does not confine itself from above.
+unconfined_thumbnail() {
+	out="$tmp/unconfined.png"
+	output=$(env GLYCIN_DATA_DIR="$tmp/unconfined" "$prefix/bin/glycin-thumbnailer" \
+		--input "file://$images/color.png" --output "$out" --size 128 2>&1) || true
+	case "$output" in
+	*"did not enter the sandbox"*)
+		echo "ok      rejected by glycin-thumbnailer" ;;
+	*)
+		echo "FAILED  thumbnail without sandbox: $output"
+		return 1 ;;
+	esac
+	[ ! -e "$out" ] || { echo "FAILED  thumbnail was written"; return 1; }
+}
+step "thumbnails are not made without sandbox" unconfined_thumbnail
+
 if [ -n "$target" ]; then
 	# usage: build NAME CRATE...
 	build() {

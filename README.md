@@ -68,10 +68,14 @@ tests/run.sh $wrk/glycin-2.2.6 $wrk/stage /tmp/glycin-tests
 They cover 21 attempts to escape from the sandbox, the same attempts without
 sandbox as a control, the state of live loader processes for 22 image files,
 fonts and linked files in SVG, thumbnails, and all 38 tests of glycin itself. On
-2026-12-28, all 109 checks passed on FreeBSD 15.2 amd64, with the GNOME 51
+2026-12-28, all 110 checks passed on FreeBSD 15.2 amd64, with the GNOME 51
 libraries of [bsd-cubed](https://github.com/denislemire/bsd-cubed).
 
-Not tested: aarch64, graphical applications, and a real exploit in a decoder.
+Loupe 51.2, rebuilt with these patches, opened images in 8 formats with confined
+loaders. Its other functions were not tested. Nautilus 51.2 made thumbnails for 7
+formats with glycin-thumbnailer, and all loaders were confined.
+
+Not tested: aarch64, other graphical applications, and a real exploit in a decoder.
 
 ## Upgrading from glycin 2.1
 

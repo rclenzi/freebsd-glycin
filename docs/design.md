@@ -22,6 +22,7 @@ for it.
 | Text in SVG was drawn as boxes, because libraries open fonts by path | Open the directories before `cap_enter(2)`. `open`, `stat`, `access`, and `realpath` in the glycin-svg executable take precedence over libc and use `openat(2)` on them |
 | `listen(2)` is allowed in capability mode and picks a port on its own, which makes the process reachable from the network | `RLIMIT_SBSIZE=0` prevents new sockets |
 | A loader that does not confine itself was accepted | libglycin checks `KI_CRF_CAPABILITY_MODE` before the first request |
+| glycin-thumbnailer turns the sandbox off, because GNOME runs thumbnailers in bubblewrap. That is only the case on Linux | The sandbox stays on |
 | `fcntl(F_SETOWN)` can direct signals at the application | Loaders run in their own session |
 | W^X can only be turned on for the next `execve(2)` | The application requests it before it starts the loader |
 | `RLIMIT_KQUEUES` counts the kqueues of the user, and broke GLib | Not used |
@@ -33,6 +34,10 @@ The functions that replace `open` and others must not move to glycin-utils. It
 is also part of libglycin, and would replace them in every application.
 
 ## Known limits
+
+Other packages, such as gdk-pixbuf2 and libheif, install thumbnailers for some of
+the same image types. GNOME uses the first one that it finds, so thumbnails can
+still be made without a sandbox when glycin is installed.
 
 Same as with the sandbox of upstream on Linux:
 
